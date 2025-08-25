@@ -1,0 +1,6 @@
+flask
+flask_sqlalchemy
+tldextract
+python-whois
+requests
+scikit-learn

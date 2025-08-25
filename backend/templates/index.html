@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Phishing Tespit Sistemi</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="toggle-theme" onclick="toggleTheme()">🌓 Tema Değiştir</div>
+  <div class="container">
+    <img src="/static/logo.png" alt="logo" class="logo">
+    <h1>🔍 Phishing Tespit Sistemi</h1>
+    <form method="POST">
+      <input type="text" name="url" placeholder="URL giriniz" required>
+      <button type="submit">Analiz Et</button>
+    </form>
+
+    {% if result %}
+    <div class="result {{ 'danger' if result.is_phishing else 'safe' }}">
+      <strong>{{ '⚠️ Phishing olabilir!' if result.is_phishing else '✅ Güvenli görünüyor.' }}</strong>
+      <p>Skor: {{ result.score }}/100</p>
+
+      {% if ai_prediction %}
+      <p><strong>🧠 AI Tahmini:</strong> %{{ ai_prediction }} olasılıkla phishing olabilir.</p>
+      {% endif %}
+
+      <ul>
+        {% for reason in result.reasons %}
+        <li>{{ reason }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <canvas id="scoreChart" width="300" height="150" style="margin: 2rem auto; display: block;"></canvas>
+    <script>
+      const ctx = document.getElementById('scoreChart').getContext('2d');
+      const score = {{ result.score }};
+      const riskColor = score >= 80 ? '#dc3545' : score >= 50 ? '#ffc107' : '#28a745';
+
+      new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Risk Skoru', 'Kalan'],
+          datasets: [{
+            data: [score, 100 - score],
+            backgroundColor: [riskColor, '#e0e0e0'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          cutout: '70%',
+          rotation: -90,
+          circumference: 180,
+          plugins: {
+            legend: { display: false },
+            tooltip: { enabled: false },
+          }
+        }
+      });
+    </script>
+    {% endif %}
+
+    <a href="/history">📜 Geçmiş sorguları görüntüle</a>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+    }
+    window.onload = function() {
+      if (localStorage.getItem("theme") === "dark") {
+        document.body.classList.add("dark");
+      }
+    };
+  </script>
+</body>
+</html>

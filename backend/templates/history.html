@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Geçmiş Sorgular</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+
+</head>
+<body>
+  <div class="toggle-theme" onclick="toggleTheme()">🌓 Tema Değiştir</div>
+  <div class="container">
+    <h1>📜 Geçmiş Sorgular</h1>
+
+
+    <table>
+      <thead>
+        <tr>
+          <th>Tarih</th>
+          <th>URL</th>
+          <th>Skor</th>
+          <th>Durum</th>
+          <th>Detay</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td>{{ r.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{{ r.url }}</td>
+          <td>{{ r.score }}</td>
+          <td class="{{ 'danger' if r.is_phishing else 'safe' }}">{{ 'Phishing' if r.is_phishing else 'Güvenli' }}</td>
+          <td>{{ r.reasons }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <a href="/">⬅️ Ana Sayfaya Dön</a>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+    }
+    window.onload = function() {
+      if (localStorage.getItem("theme") === "dark") {
+        document.body.classList.add("dark");
+      }
+    };
+  </script>
+</body>
+</html>
